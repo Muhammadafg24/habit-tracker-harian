@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker Harian &amp; Mingguan — Centang, Streak, Target Mingguan</title>
+<meta name="description" content="Web app habit tracker: centang habit harian, lihat grid Senin–Minggu, streak, progres target mingguan, statistik 30 hari, dan ekspor CSV. Data tersimpan di browser kamu.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Habit Tracker Harian &amp; Mingguan">
+<meta property="og:description" content="Centang habit tiap hari, jaga streak, dan pantau target mingguan. Proyek konsep dari brief Portolabs.">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Habit Tracker Harian & Mingguan",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "id",
+  "description": "Habit tracker harian dan mingguan dengan streak, target mingguan, statistik 30 hari, dan ekspor CSV.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" }
+}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span> HabitKu</div>
+    <nav aria-label="Navigasi utama">
+      <a href="#hari-ini">Hari Ini</a>
+      <a href="#minggu-ini">Minggu Ini</a>
+      <a href="#statistik">Statistik</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Habit kecil, dicentang tiap hari.</h1>
+    <p id="tanggal-hari-ini" class="hero-date"></p>
+    <p class="hero-sub">Centang habit hari ini, jaga streak-nya, dan lihat apakah target mingguanmu tercapai.
+    Semua data tersimpan di browser kamu sendiri (localStorage), tidak dikirim ke mana-mana.</p>
+  </section>
+
+  <section class="cards" aria-label="Ringkasan">
+    <article class="card"><span class="card-num" id="stat-hari-ini">–</span><span class="card-label">selesai hari ini</span></article>
+    <article class="card"><span class="card-num" id="stat-persen">–</span><span class="card-label">persen hari ini</span></article>
+    <article class="card"><span class="card-num" id="stat-target">–</span><span class="card-label">target mingguan tercapai</span></article>
+    <article class="card"><span class="card-num" id="stat-streak">–</span><span class="card-label">streak terpanjang saat ini</span></article>
+  </section>
+
+  <section id="hari-ini" class="panel">
+    <div class="panel-head">
+      <h2>Hari ini</h2>
+      <label class="filter">Kategori
+        <select id="filter-kategori"><option value="">Semua</option></select>
+      </label>
+    </div>
+    <ul id="list-hari-ini" class="habit-list"></ul>
+    <p id="kosong-hari-ini" class="empty" hidden>Belum ada habit. Tambah habit pertamamu di bawah, ya.</p>
+  </section>
+
+  <section id="minggu-ini" class="panel">
+    <div class="panel-head">
+      <h2>Minggu ini <span id="label-minggu" class="muted"></span></h2>
+      <div class="week-nav">
+        <button type="button" id="minggu-lalu" class="btn btn-ghost">← Minggu lalu</button>
+        <button type="button" id="minggu-sekarang" class="btn btn-ghost">Minggu ini</button>
+        <button type="button" id="minggu-depan" class="btn btn-ghost">Minggu depan →</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table id="grid-minggu" class="grid" aria-label="Grid centang habit Senin sampai Minggu"></table>
+    </div>
+    <p class="hint">Klik kotak hari untuk centang / batalkan. Hari yang belum lewat belum bisa dicentang.</p>
+  </section>
+
+  <section id="statistik" class="panel">
+    <h2>Statistik per habit</h2>
+    <div id="list-statistik" class="stats-list"></div>
+  </section>
+
+  <section class="panel">
+    <h2 id="form-judul">Tambah habit baru</h2>
+    <form id="form-habit" novalidate>
+      <div class="form-row">
+        <label>Nama habit
+          <input type="text" id="input-nama" maxlength="60" placeholder="Contoh: Baca buku 15 menit" required>
+        </label>
+        <label>Kategori
+          <select id="input-kategori"></select>
+        </label>
+        <label>Target per minggu
+          <select id="input-target">
+            <option value="1">1x</option><option value="2">2x</option><option value="3">3x</option>
+            <option value="4">4x</option><option value="5" selected>5x</option>
+            <option value="6">6x</option><option value="7">7x (tiap hari)</option>
+          </select>
+        </label>
+        <label>Warna
+          <input type="color" id="input-warna" value="#0f766e">
+        </label>
+      </div>
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="btn-simpan">Tambah habit</button>
+        <button type="button" class="btn btn-ghost" id="btn-batal-edit" hidden>Batal edit</button>
+      </div>
+    </form>
+    <hr>
+    <div class="data-actions">
+      <button type="button" class="btn btn-ghost" id="btn-export">⬇ Ekspor CSV (30 hari)</button>
+      <button type="button" class="btn btn-ghost" id="btn-reset-contoh">Muat ulang data contoh</button>
+      <button type="button" class="btn btn-danger-ghost" id="btn-hapus-semua">Hapus semua data</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Proyek konsep</strong> untuk portofolio, dibuat berdasarkan brief Portolabs
+    “<a href="https://portolabs.id/app/brief/pembuatan-template-notion-untuk-tracking-habit-harian-and-mingguan" target="_blank" rel="noopener">Pembuatan Template Notion untuk Tracking Habit Harian &amp; Mingguan</a>”.
+    Ini bukan klien berbayar. Brief aslinya minta template Notion; versi ini saya bangun sebagai web app
+    supaya logikanya bisa jalan dan dites, struktur template Notion-nya saya tulis di <code>template-notion.md</code>.
+    Habit yang tampil pertama kali adalah data contoh.</p>
+    <p class="muted">Dibuat oleh Muhammad Aditiya Fieri Gunawan · HTML, CSS, JavaScript tanpa framework</p>
+  </div>
+</footer>
+
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
