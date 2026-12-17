@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://muhammadafg24.github.io/habit-tracker-harian/sitemap.xml
